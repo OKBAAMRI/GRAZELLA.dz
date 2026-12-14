@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'amine27630@gmail.com';
+    }
+
+    // الطلبات: الزبون ينشئ طلباً ويتتبعه برقمه فقط، والإدارة تتحكم بكل شيء
+    match /orders/{orderId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if request.resource.data.status == 'جديد'
+                    && request.resource.data.id == orderId
+                    && request.resource.data.keys().size() < 40
+                    && request.resource.size() < 20000;
+      allow update, delete: if isAdmin();
+    }
+
+    // المنتجات والإعدادات: قراءة للجميع وكتابة للإدارة فقط
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // أي شيء آخر ممنوع، ما عدا الإدارة
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
