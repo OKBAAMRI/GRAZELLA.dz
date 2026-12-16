@@ -1,0 +1,11 @@
+// ألصق هذا داخل: match /databases/{database}/documents { ... } في Firebase > Firestore > Rules ثم Publish
+
+match /visits/{id} {
+  // أي زائر يقدر يسجّل زيارته فقط (بحقول محددة)
+  allow create: if request.resource.data.keys().hasOnly(['day','vid','ts','dev','lang','ref','ret','n'])
+                && request.resource.data.n == 1;
+  allow update: if request.resource.data.keys().hasOnly(['day','vid','ts','dev','lang','ref','ret','n'])
+                && request.resource.data.n == resource.data.n + 1;
+  // القراءة وحذف الزيارات للمدير فقط
+  allow read, delete: if request.auth != null && request.auth.token.email == 'okbaamri@gmail.com';
+}
